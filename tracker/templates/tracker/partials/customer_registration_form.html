@@ -531,7 +531,7 @@
                       {% endif %}
                     </ul>
                     {# Hidden inputs to submit values #}
-                    <input type="hidden" name="item_name" value="{{ step3.item_name }}">
+                    <input type="hidden" name="item_name" value="{{ step3.item_id|default:step3.item_name }}">
                     <input type="hidden" name="brand" value="{{ step3.brand }}">
                     <input type="hidden" name="quantity" value="{{ step3.quantity }}">
                     <input type="hidden" name="tire_type" value="{{ step3.tire_type }}">
