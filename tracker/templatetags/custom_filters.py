@@ -320,3 +320,25 @@ def eta_status_badge(order_or_tuple):
     if label == 'Exceeded estimate':
         return 'bg-danger'
     return 'bg-secondary'
+
+@register.filter(name='eta_status_short')
+def eta_status_short(order_or_tuple):
+    """
+    Compact one-word ETA status for table display:
+    - On estimate -> "On"
+    - Within 10% -> "Within"
+    - Exceeded estimate -> "Over"
+    - No estimate -> "None"
+    - Unknown/Not completed -> ""
+    Usage: {{ order|eta_status_short }}
+    """
+    label = eta_status_label(order_or_tuple)
+    if label == 'On estimate':
+        return 'On'
+    if label == 'Within 10%':
+        return 'Within'
+    if label == 'Exceeded estimate':
+        return 'Over'
+    if label == 'No estimate':
+        return 'None'
+    return ''

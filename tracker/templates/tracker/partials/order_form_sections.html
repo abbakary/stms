@@ -21,7 +21,7 @@
                                 <div class="col-md-4">
                                     <div class="form-check">
                                         <input class="form-check-input" type="checkbox" id="svc_chk_{{ forloop.counter }}" name="service_selection" value="{{ svc.name }}" data-minutes="{{ svc.estimated_minutes }}">
-                                        <label class="form-check-label" for="svc_chk_{{ forloop.counter }}">{{ svc.name }} <small class="text-muted">({{ svc.estimated_minutes }} mins)</small></label>
+                                        <label class="form-check-label wrap-label" for="svc_chk_{{ forloop.counter }}">{{ svc.name }} <small class="text-muted">({{ svc.estimated_minutes }} mins)</small></label>
                                     </div>
                                 </div>
                                 {% endfor %}
@@ -39,7 +39,7 @@
                         {% if form.service_selection.errors %}
                         <div class="text-danger f-12 mt-2">{{ form.service_selection.errors|striptags }}</div>
                         {% endif %}
-                        <div class="small text-muted mt-2" id="svc_total_eta_hint" style="display:none;"></div>
+                        <div class="small text-muted mt-2 d-none" id="svc_total_eta_hint"></div>
                     </div>
                 </div>
             </div>
@@ -101,18 +101,16 @@
                 <div class="card border-warning">
                     <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
                         <h6 class="mb-0"><i class="fa fa-list-check me-2"></i>Tire Service Add-ons</h6>
-                        <div id="calculatedTimeDisplay" class="badge bg-success" style="display: none;">
-                            Estimated time: 0m
-                        </div>
+                        <div id="calculatedTimeDisplay" class="badge bg-success d-none">Estimated time: 0m</div>
                     </div>
                     <div class="card-body">
                         <div class="row g-3">
                             {% if sales_addons %}
                                 {% for ad in sales_addons %}
-                                <div class="col-md-3">
+                                <div class="col-sm-6 col-md-4 col-lg-3">
                                     <div class="form-check">
                                         <input class="form-check-input" type="checkbox" id="oc_ts_{{ forloop.counter }}" name="tire_services" value="{{ ad.name }}" data-minutes="{{ ad.estimated_minutes }}">
-                                        <label class="form-check-label" for="oc_ts_{{ forloop.counter }}">{{ ad.name }} <small class="text-muted">({{ ad.estimated_minutes }} mins)</small></label>
+                                        <label class="form-check-label wrap-label" for="oc_ts_{{ forloop.counter }}">{{ ad.name }} <small class="text-muted">({{ ad.estimated_minutes }} mins)</small></label>
                                     </div>
                                 </div>
                                 {% endfor %}
@@ -193,10 +191,10 @@
       if(total > 0){ etaInput.value = String(total); }
       if(hint){
         if(total > 0){
-          hint.style.display = '';
+          hint.classList.remove('d-none');
           hint.textContent = 'Estimated total time: ' + total + ' mins';
         } else {
-          hint.style.display = 'none';
+          hint.classList.add('d-none');
           hint.textContent = '';
         }
       }

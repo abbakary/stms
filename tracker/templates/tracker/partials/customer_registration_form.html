@@ -154,7 +154,7 @@
                     {% for svc in service_types %}
                     <div class="col-md-4 mb-2">
                       <input type="checkbox" id="svc_{{ forloop.counter }}" name="service_selection" value="{{ svc.name }}" class="visually-hidden" data-minutes="{{ svc.estimated_minutes }}">
-                      <label for="svc_{{ forloop.counter }}" class="card service-offer p-3 cursor-pointer w-100" style="border:1px solid #e9ecef;">
+                      <label for="svc_{{ forloop.counter }}" class="card service-offer p-3 cursor-pointer w-100 border">
                         <div class="d-block">{{ svc.name }} <small class="text-muted">({{ svc.estimated_minutes }} mins)</small></div>
                       </label>
                     </div>
@@ -163,14 +163,14 @@
                     {% for svc in service_offers %}
                     <div class="col-md-4 mb-2">
                       <input type="checkbox" id="svc_fallback_{{ forloop.counter }}" name="service_selection" value="{{ svc }}" class="visually-hidden">
-                      <label for="svc_fallback_{{ forloop.counter }}" class="card service-offer p-3 cursor-pointer w-100" style="border:1px solid #e9ecef;">
+                      <label for="svc_fallback_{{ forloop.counter }}" class="card service-offer p-3 cursor-pointer w-100 border">
                         <div class="d-block">{{ svc }}</div>
                       </label>
                     </div>
                     {% endfor %}
                   {% endif %}
                 </div>
-                <div class="small text-muted mt-2" id="cr_total_eta_hint" style="display:none;"></div>
+                <div class="small text-muted mt-2 d-none" id="cr_total_eta_hint"></div>
               </div>
             </div>
           </div>
@@ -219,15 +219,18 @@
           <!-- Tire Service Add-ons -->
           <div class="col-12">
             <div class="card border-warning">
-              <div class="card-header bg-warning text-dark"><h6 class="mb-0">Tire Service Add-ons</h6></div>
+              <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">Tire Service Add-ons</h6>
+                <div id="cr_calculatedTimeDisplay" class="badge bg-success d-none">Estimated time: 0m</div>
+              </div>
               <div class="card-body">
-                <div class="row g-3">
+                <div class="row addon-grid row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
                   {% if sales_addons %}
                     {% for ad in sales_addons %}
-                    <div class="col-md-3">
-                      <div class="form-check">
+                    <div class="col">
+                      <div class="form-check h-100">
                         <input class="form-check-input" type="checkbox" id="oc_ts_{{ forloop.counter }}" name="tire_services" value="{{ ad.name }}" data-minutes="{{ ad.estimated_minutes }}">
-                        <label class="form-check-label" for="oc_ts_{{ forloop.counter }}">{{ ad.name }} <small class="text-muted">({{ ad.estimated_minutes }} mins)</small></label>
+                        <label class="form-check-label wrap-label" for="oc_ts_{{ forloop.counter }}">{{ ad.name }} <small class="text-muted">({{ ad.estimated_minutes }} mins)</small></label>
                       </div>
                     </div>
                     {% endfor %}
@@ -237,6 +240,7 @@
                 </div>
               </div>
             </div>
+            <input type="hidden" name="estimated_duration" id="cr_estimated_duration">
           </div>
 
           <!-- Description -->
@@ -259,6 +263,33 @@
                 if (itemData && brandEl) { brandEl.value = itemData.brand || ''; }
               });
             } catch(e) { /* noop */ }
+          })();
+
+          // Calculate estimated time for tire sales add-ons and show badge
+          (function(){
+            var estimatedDurationEl = document.getElementById('cr_estimated_duration');
+            var timeDisplayEl = document.getElementById('cr_calculatedTimeDisplay');
+            if (!estimatedDurationEl) return;
+            function calculateEstimatedTime(){
+              var total = 0;
+              document.querySelectorAll('input[name="tire_services"]:checked').forEach(function(cb){
+                var m = parseInt(cb.getAttribute('data-minutes') || '0', 10);
+                if(!isNaN(m)) total += m;
+              });
+              estimatedDurationEl.value = total || '';
+              if (timeDisplayEl){
+                if (total > 0){
+                  var h = Math.floor(total/60); var mm = total%60;
+                  var txt = h>0 ? (h+'h'+(mm>0?' '+mm+'m':'')) : (mm+'m');
+                  timeDisplayEl.textContent = 'Estimated time: ' + txt;
+                  timeDisplayEl.classList.remove('d-none');
+                } else {
+                  timeDisplayEl.classList.add('d-none');
+                }
+              }
+            }
+            document.querySelectorAll('input[name="tire_services"]').forEach(function(cb){ cb.addEventListener('change', calculateEstimatedTime); });
+            calculateEstimatedTime();
           })();
         </script>
         <div class="d-flex gap-2 mt-4">
@@ -500,7 +531,7 @@
                       {% endif %}
                     </ul>
                     {# Hidden inputs to submit values #}
-                    <input type="hidden" name="item_name" value="{{ step3.item_name }}">
+                    <input type="hidden" name="item_name" value="{{ step3.item_id|default:step3.item_name }}">
                     <input type="hidden" name="brand" value="{{ step3.brand }}">
                     <input type="hidden" name="quantity" value="{{ step3.quantity }}">
                     <input type="hidden" name="tire_type" value="{{ step3.tire_type }}">

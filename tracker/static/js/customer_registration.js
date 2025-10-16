@@ -207,7 +207,7 @@
         var t = (typeEl && (typeEl.value || (typeEl.options && typeEl.options[typeEl.selectedIndex] && typeEl.options[typeEl.selectedIndex].value))) || '';
         var s1 = document.getElementById('section-service'); if(s1) s1.style.display = (t==='service')? 'block':'none';
         var s2 = document.getElementById('section-sales'); if(s2) s2.style.display = (t==='sales')? 'block':'none';
-        var s3 = document.getElementById('section-consultation'); if(s3) s3.style.display = (t==='consultation')? 'block':'none';
+        var s3 = document.getElementById('section-inquiry'); if(s3) s3.style.display = (t==='inquiry')? 'block':'none';
       }
       if(typeEl){ typeEl.addEventListener('change', updateSections); updateSections(); }
 
